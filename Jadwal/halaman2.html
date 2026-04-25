@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tugas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#fbc2eb,#a6c1ee);
+    min-height:100vh;
+}
+
+/* HEADER */
+.header{
+    display:flex;
+    justify-content:space-between;
+    padding:20px;
+    color:white;
+}
+
+.header button{
+    background:rgba(255,255,255,0.2);
+    border:none;
+    padding:10px 15px;
+    border-radius:12px;
+    color:white;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.header button:hover{
+    background:rgba(255,255,255,0.4);
+}
+
+/* TITLE */
+h2{
+    text-align:center;
+    color:white;
+    margin-bottom:20px;
+}
+
+/* CARD FORM */
+.form-card{
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(15px);
+    margin:20px;
+    padding:20px;
+    border-radius:20px;
+    color:white;
+}
+
+.form-card h3{
+    margin-bottom:15px;
+}
+
+/* INPUT */
+input{
+    width:100%;
+    padding:12px;
+    margin:6px 0;
+    border:none;
+    border-radius:12px;
+    outline:none;
+}
+
+/* BUTTON TAMBAH */
+.add-btn{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    background:#ff7eb3;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.add-btn:hover{
+    transform:scale(1.03);
+}
+
+/* TASK LIST */
+.tasks{
+    padding:20px;
+}
+
+/* TASK CARD */
+.task{
+    background:white;
+    border-radius:18px;
+    padding:15px;
+    margin-bottom:12px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    transition:0.3s;
+}
+
+.task:hover{
+    transform:translateY(-3px);
+}
+
+/* DONE */
+.done{
+    opacity:0.6;
+    text-decoration:line-through;
+}
+
+/* TOP ROW */
+.top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+/* BADGE PRIORITAS */
+.priority{
+    background:#ff4d6d;
+    color:white;
+    padding:3px 8px;
+    border-radius:8px;
+    font-size:12px;
+}
+
+/* BUTTON AKSI */
+.actions button{
+    border:none;
+    margin-left:5px;
+    padding:6px 10px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+.done-btn{background:#4CAF50;color:white;}
+.delete-btn{background:#ff4d4d;color:white;}
+
+small{
+    color:gray;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <button onclick="back()">←</button>
+    <button onclick="next()">Tabungan →</button>
+    <button onclick="lihatSemua()">📋</button>
+</div>
+
+<h2 id="title"></h2>
+
+<div class="form-card">
+    <h3>Tambah Tugas</h3>
+    <input id="matkul" placeholder="Mata Kuliah">
+    <input id="name" placeholder="Nama tugas">
+    <input id="desc" placeholder="Deskripsi">
+    <input type="date" id="date">
+    <button class="add-btn" onclick="addTask()">+ Tambah</button>
+</div>
+
+<div class="tasks" id="tasks"></div>
+
+<script>
+let month=localStorage.getItem("selectedMonth");
+document.getElementById("title").innerText="✨ "+month;
+
+let data=JSON.parse(localStorage.getItem("planner"))||{};
+
+function back(){window.location.href="jadwal/index.html"}
+function next(){window.location.href="halaman3.html"}
+function lihatSemua(){window.location.href="halaman4.html"}
+
+function addTask(){
+ let matkul=document.getElementById("matkul").value;
+ let n=document.getElementById("name").value;
+ let d=document.getElementById("date").value;
+ let desc=document.getElementById("desc").value;
+
+ if(!n || !d){
+     alert("Isi nama tugas & tanggal!");
+     return;
+ }
+
+ if(!data[month]) data[month]={tasks:[],saving:{}};
+
+ data[month].tasks.push({matkul,n,d,desc,done:false});
+
+ save();
+ renderTasks();
+}
+
+/* TOGGLE DONE */
+function toggleDone(i){
+ data[month].tasks[i].done=!data[month].tasks[i].done;
+ save();
+ renderTasks();
+}
+
+/* DELETE */
+function deleteTask(i){
+ data[month].tasks.splice(i,1);
+ save();
+ renderTasks();
+}
+
+function renderTasks(){
+ let el=document.getElementById("tasks");
+ el.innerHTML="";
+
+ if(!data[month]) return;
+
+ let tasks=data[month].tasks.sort((a,b)=>new Date(a.d)-new Date(b.d));
+
+ tasks.forEach((t,i)=>{
+ el.innerHTML+=`
+ <div class="task ${t.done?'done':''}">
+     <div class="top">
+         <b>${t.matkul||'-'}</b>
+         ${i==0?'<span class="priority">Prioritas</span>':''}
+     </div>
+
+     <div>${t.n}</div>
+     <small>${t.desc||''}</small><br>
+     <small>📅 ${t.d}</small>
+
+     <div class="actions">
+         <button class="done-btn" onclick="toggleDone(${i})">✔</button>
+         <button class="delete-btn" onclick="deleteTask(${i})">✖</button>
+     </div>
+ </div>`;
+ })
+}
+
+function save(){
+ localStorage.setItem("planner",JSON.stringify(data))
+}
+
+renderTasks();
+</script>
+
+</body>
+</html>

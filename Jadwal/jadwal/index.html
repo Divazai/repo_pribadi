@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Planner Bulanan</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    height:100vh;
+    background: radial-gradient(circle at top left,#ff9ecb,#fbc2eb,#a18cd1);
+    overflow:hidden;
+    transition:0.3s;
+}
+
+/* GLOW BACKGROUND */
+body::before{
+    content:"";
+    position:absolute;
+    width:600px;
+    height:600px;
+    background: radial-gradient(circle,#ffffff55,transparent);
+    top:-150px;
+    left:-150px;
+    animation:moveGlow 8s infinite alternate;
+}
+
+@keyframes moveGlow{
+    0%{transform:translate(0,0)}
+    100%{transform:translate(150px,150px)}
+}
+
+.container{
+    position:relative;
+    z-index:2;
+    padding:40px;
+}
+
+h2{
+    text-align:center;
+    font-size:36px;
+    color:white;
+    margin-bottom:30px;
+    text-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+
+.months{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:25px;
+}
+
+/* CARD */
+.month{
+    position:relative;
+    padding:35px 20px;
+    border-radius:25px;
+    cursor:pointer;
+    text-align:center;
+    color:white;
+
+    background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(20px);
+
+    box-shadow:
+        0 10px 30px rgba(0,0,0,0.2),
+        inset 0 0 20px rgba(255,255,255,0.2);
+
+    transition:0.4s ease;
+    overflow:hidden;
+}
+
+/* BORDER GLOW FIX */
+.month::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:25px;
+    padding:2px;
+    background:linear-gradient(45deg,#ff9ecb,#ffffff,#a18cd1);
+
+    -webkit-mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    mask:
+        linear-gradient(#fff 0 0) content-box,
+        linear-gradient(#fff 0 0);
+
+    -webkit-mask-composite:xor;
+    mask-composite:exclude;
+}
+
+.month:hover{
+    transform:translateY(-10px) scale(1.05);
+    box-shadow:
+        0 20px 50px rgba(0,0,0,0.3),
+        0 0 25px #ffffffaa;
+}
+
+.month:active{
+    transform:scale(0.95);
+}
+
+.month span{
+    font-size:32px;
+    display:block;
+    margin-bottom:10px;
+}
+
+.month p{
+    font-size:17px;
+    font-weight:500;
+}
+
+/* ANIMATION */
+.month{
+    opacity:0;
+    transform:translateY(30px);
+    animation:fadeUp 0.6s forwards;
+}
+
+@keyframes fadeUp{
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+.month:nth-child(1){animation-delay:0.1s}
+.month:nth-child(2){animation-delay:0.2s}
+.month:nth-child(3){animation-delay:0.3s}
+.month:nth-child(4){animation-delay:0.4s}
+.month:nth-child(5){animation-delay:0.5s}
+.month:nth-child(6){animation-delay:0.6s}
+.month:nth-child(7){animation-delay:0.7s}
+.month:nth-child(8){animation-delay:0.8s}
+.month:nth-child(9){animation-delay:0.9s}
+.month:nth-child(10){animation-delay:1s}
+.month:nth-child(11){animation-delay:1.1s}
+.month:nth-child(12){animation-delay:1.2s}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>✨ Pilih Bulan ✨</h2>
+    <div class="months" id="monthList"></div>
+</div>
+
+<script>
+const months=[
+"Januari","Februari","Maret","April","Mei","Juni",
+"Juli","Agustus","September","Oktober","November","Desember"
+];
+
+const icons=["🌸","💖","🌷","🌼","🌻","🌞","🔥","🌊","🍁","🎃","❄️","🎄"];
+
+const container=document.getElementById("monthList");
+
+/* RENDER LEBIH AMAN */
+months.forEach((m,i)=>{
+    const div=document.createElement("div");
+    div.className="month";
+
+    div.innerHTML=`
+        <span>${icons[i]}</span>
+        <p>${m}</p>
+    `;
+
+    div.onclick=()=>openMonth(m);
+
+    container.appendChild(div);
+});
+
+/* NAVIGASI FIX */
+function openMonth(m){
+    localStorage.setItem("selectedMonth",m);
+
+    document.body.style.opacity="0";
+
+    setTimeout(()=>{
+        window.location.href="halaman2.html";
+    },300);
+}
+</script>
+
+</body>
+</html>

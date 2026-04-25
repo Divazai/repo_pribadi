@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Semua Tugas</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+  min-height:100vh;
+  background:linear-gradient(135deg,#ff9ecb,#a18cd1);
+  color:white;
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:20px;
+}
+
+/* BUTTON */
+.header button{
+  background:rgba(255,255,255,0.2);
+  border:none;
+  padding:10px 15px;
+  border-radius:12px;
+  color:white;
+  cursor:pointer;
+}
+
+h2{text-align:center;margin-bottom:10px;}
+
+/* FILTER */
+.filter{
+  display:flex;
+  justify-content:center;
+  gap:10px;
+  margin-bottom:15px;
+}
+
+.filter button{
+  padding:8px 15px;
+  border:none;
+  border-radius:10px;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  cursor:pointer;
+}
+
+.filter button.active{
+  background:white;
+  color:#a18cd1;
+}
+
+/* CONTAINER */
+.container{padding:20px;}
+
+/* CARD */
+.task{
+  background:white;
+  color:black;
+  padding:15px;
+  border-radius:18px;
+  margin-bottom:12px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.15);
+  transition:0.3s;
+}
+
+.task:hover{transform:translateY(-4px);}
+
+/* DONE */
+.done{
+  opacity:0.6;
+  text-decoration:line-through;
+}
+
+/* TOP */
+.top{
+  display:flex;
+  justify-content:space-between;
+}
+
+/* BADGE */
+.badge{
+  background:#ff4d6d;
+  color:white;
+  padding:3px 8px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+/* DESC */
+.desc{
+  max-height:0;
+  overflow:hidden;
+  transition:0.3s;
+  color:#555;
+}
+
+.desc.show{
+  max-height:100px;
+  margin-top:6px;
+}
+
+/* BUTTON */
+.actions{margin-top:10px;}
+
+.actions button{
+  border:none;
+  padding:6px 10px;
+  border-radius:8px;
+  margin-right:5px;
+  cursor:pointer;
+}
+
+.done-btn{background:#4CAF50;color:white;}
+.delete-btn{background:#ff4d4d;color:white;}
+.detail-btn{background:#a18cd1;color:white;}
+
+/* EMPTY */
+.empty{
+  text-align:center;
+  margin-top:40px;
+  opacity:0.7;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <button onclick="back()">←</button>
+  <h2>📋 Semua Tugas</h2>
+  <div></div>
+</div>
+
+<!-- FILTER -->
+<div class="filter">
+  <button onclick="setFilter('all')" id="f-all" class="active">Semua</button>
+  <button onclick="setFilter('todo')" id="f-todo">Belum</button>
+  <button onclick="setFilter('done')" id="f-done">Selesai</button>
+</div>
+
+<div class="container">
+  <div id="allTasks"></div>
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem("planner")) || {};
+let filter = "all";
+
+// NAVIGASI
+function back(){
+  window.location.href = "halaman2.html";
+}
+
+// FILTER
+function setFilter(f){
+  filter = f;
+
+  document.querySelectorAll(".filter button").forEach(b=>b.classList.remove("active"));
+  document.getElementById("f-"+f).classList.add("active");
+
+  renderAll();
+}
+
+// RENDER
+function renderAll(){
+  let el = document.getElementById("allTasks");
+  let all = [];
+
+  Object.keys(data).forEach(month=>{
+    data[month].tasks?.forEach((t,index)=>{
+      all.push({...t,month,index});
+    });
+  });
+
+  all.sort((a,b)=> new Date(a.d) - new Date(b.d));
+
+  el.innerHTML = "";
+
+  if(all.length === 0){
+    el.innerHTML = `<div class="empty">Belum ada tugas 😴</div>`;
+    return;
+  }
+
+  all.forEach((t,i)=>{
+
+    // FILTER LOGIC
+    if(filter === "todo" && t.done) return;
+    if(filter === "done" && !t.done) return;
+
+    const div = document.createElement("div");
+    div.className = `task ${t.done ? 'done' : ''}`;
+
+    div.innerHTML = `
+      <div class="top">
+        <div>
+          <b>${t.n}</b><br>
+          <small>${t.month}</small>
+        </div>
+        ${i===0 ? '<span class="badge">Terdekat</span>' : ''}
+      </div>
+
+      <small>📚 ${t.matkul || '-'}</small><br>
+      <small>📅 ${t.d}</small>
+
+      <div class="desc" id="desc-${i}">
+        ${t.desc || 'Tidak ada deskripsi'}
+      </div>
+
+      <div class="actions">
+        <button class="detail-btn" onclick="toggleDesc(${i})">Detail</button>
+        <button class="done-btn" onclick="toggleDone('${t.month}',${t.index})">
+          ${t.done ? '↩' : '✔'}
+        </button>
+        <button class="delete-btn" onclick="deleteTask('${t.month}',${t.index})">🗑</button>
+      </div>
+    `;
+
+    el.appendChild(div);
+  });
+}
+
+// FITUR
+function toggleDesc(i){
+  document.getElementById("desc-"+i).classList.toggle("show");
+}
+
+function toggleDone(month,index){
+  data[month].tasks[index].done = !data[month].tasks[index].done;
+  save();
+  renderAll();
+}
+
+function deleteTask(month,index){
+  if(confirm("Hapus tugas ini?")){
+    data[month].tasks.splice(index,1);
+    save();
+    renderAll();
+  }
+}
+
+// SIMPAN
+function save(){
+  localStorage.setItem("planner", JSON.stringify(data));
+}
+
+// INIT
+renderAll();
+</script>
+
+</body>
+</html>
